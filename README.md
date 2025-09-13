@@ -35,10 +35,18 @@ Fork the repo and:
 The Education page uses fictional examples.
 Edit `DEGREES` and `CERTIFICATIONS` in [`src/personal_info/mod.rs`](src/personal_info/mod.rs) to replace the schools, programs, certificates, logos, and links.
 
+## Vercel Deployment
+
+1. Fork this repo
+2. Import your fork in Vercel, creating a Vercel project
+3. In the project settings - Build and Deployment, override the following
+   * Build Command -> `bash vercel-build.sh`
+   * Install Command -> `bash vercel-install.sh`
+   * Output Directory -> `public`
+
 ## TODOs
 
 * [ ] Fix font loading
-* [ ] Add a guide for Vercel deployment
 * [ ] UI polishments
 
 ## License
