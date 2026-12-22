@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1072 150" font-family="Noto Sans SC, PingFang SC, sans-serif">
+<title>The eight colours</title>
+<rect x="0" width="120" height="150" rx="26" fill="#35203B"/><text x="16" y="108" font-size="16" font-weight="600" fill="#FFFFFF">Ink</text><text x="16" y="130" font-size="13" fill="#FFFFFF">#35203B</text>
+<rect x="136" width="120" height="150" rx="26" fill="#6B3F73"/><text x="152" y="108" font-size="16" font-weight="600" fill="#FFFFFF">Plum</text><text x="152" y="130" font-size="13" fill="#FFFFFF">#6B3F73</text>
+<rect x="272" width="120" height="150" rx="26" fill="#C8452F"/><text x="288" y="108" font-size="16" font-weight="600" fill="#FFFFFF">Red</text><text x="288" y="130" font-size="13" fill="#FFFFFF">#C8452F</text>
+<rect x="408" width="120" height="150" rx="26" fill="#E79A8B"/><text x="424" y="108" font-size="16" font-weight="600" fill="#35203B">Rose</text><text x="424" y="130" font-size="13" fill="#35203B">#E79A8B</text>
+<rect x="544" width="120" height="150" rx="26" fill="#F6B93B"/><text x="560" y="108" font-size="16" font-weight="600" fill="#35203B">Sun</text><text x="560" y="130" font-size="13" fill="#35203B">#F6B93B</text>
+<rect x="680" width="120" height="150" rx="26" fill="#FBE6C2"/><text x="696" y="108" font-size="16" font-weight="600" fill="#35203B">Cream</text><text x="696" y="130" font-size="13" fill="#35203B">#FBE6C2</text>
+<rect x="816" width="120" height="150" rx="26" fill="#A9C4D6"/><text x="832" y="108" font-size="16" font-weight="600" fill="#35203B">Sky</text><text x="832" y="130" font-size="13" fill="#35203B">#A9C4D6</text>
+<rect x="952" width="120" height="150" rx="26" fill="#24304F"/><text x="968" y="108" font-size="16" font-weight="600" fill="#FFFFFF">Navy</text><text x="968" y="130" font-size="13" fill="#FFFFFF">#24304F</text>
+</svg>
