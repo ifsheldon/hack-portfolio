@@ -1,15 +1,14 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Vercel's install command: Rust, the wasm target and the matching wasm-bindgen.
+set -euo pipefail
+cd "$(dirname "$0")"
 
-# This is the install script for vercel deployment
-
-set -eux
-
-# Install Rust non-interactively (default to stable, no prompts)
-curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain stable --profile minimal
-# Add cargo and rustup to PATH for this session
+curl https://sh.rustup.rs -sSf | sh -s -- -y --default-toolchain none --profile minimal
 export PATH="$HOME/.cargo/bin:$PATH"
+rustup toolchain install # The one in rust-toolchain.toml
 
-# Setup dioxus, prebuilt by ifsheldon with musl
-curl -LO https://github.com/ifsheldon/dioxus/releases/download/v0.7.0/dx-x86_64-unknown-linux-musl
-mv dx-x86_64-unknown-linux-musl dx
-chmod +x dx
+version=$(sed -n '/^name = "wasm-bindgen"$/{n;s/version = "\(.*\)"/\1/p;}' Cargo.lock)
+name="wasm-bindgen-$version-x86_64-unknown-linux-musl"
+curl -fsSL "https://github.com/wasm-bindgen/wasm-bindgen/releases/download/$version/$name.tar.gz" | tar -xz
+mv "$name/wasm-bindgen" "$HOME/.cargo/bin/"
+rm -rf "$name"

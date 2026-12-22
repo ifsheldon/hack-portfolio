@@ -1,152 +1,139 @@
-use dioxus::prelude::*;
-// TODO: add SEO
-#[derive(Debug, Clone)]
-pub struct Seo {
-    pub title: &'static str,
-    pub description: &'static str,
-    pub og: OpenGraph,
+//! The shapes of the content in `personal_info.rs`.
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Lang {
+    Zh,
+    En,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct OpenGraph {
-    pub title: &'static str,
-    pub og_type: &'static str,
-    pub url: &'static str,
+
+/// A piece of text in both languages.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Text {
+    pub zh: &'static str,
+    pub en: &'static str,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct Greeting {
-    pub name: &'static str,
-    pub logo_name: &'static str,
-    pub nickname: Option<&'static str>,
-    pub hello_image: Asset,
-    pub sub_title: &'static str,
+
+/// Text that differs between Chinese and English.
+pub const fn t(zh: &'static str, en: &'static str) -> Text {
+    Text { zh, en }
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct SocialMediaLink {
-    pub name: &'static str,
-    pub link: &'static str,
-    pub font_awesome_icon: &'static str,
-    pub background_color: &'static str,
+
+/// Text that is the same in both languages, such as a name.
+pub const fn same(s: &'static str) -> Text {
+    Text { zh: s, en: s }
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct Skills {
-    pub data: Vec<SkillCategory>,
+
+impl Text {
+    pub fn get(self, lang: Lang) -> &'static str {
+        match lang {
+            Lang::Zh => self.zh,
+            Lang::En => self.en,
+        }
+    }
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct SkillCategory {
-    pub title: &'static str,
-    pub icon: Asset,
-    pub skills: Vec<&'static str>,
-    pub software_skills: Vec<SoftwareSkill>,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct SoftwareSkill {
-    pub skill_name: &'static str,
-    pub iconify_classname: &'static str,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct Publications {
-    pub description: &'static str,
-    pub sections: Vec<PublicationSection>,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct PublicationSection {
-    pub category: &'static str,
-    pub publications: Vec<PublicationItem>,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct PublicationItem {
-    pub title: &'static str,
+
+/// What stands for the page elsewhere. `build.rs` also writes the English into `web/index.html`,
+/// for search results and shared links.
+#[allow(dead_code)]
+pub struct Page {
+    /// Also the browser tab's title, in the reader's language.
+    pub title: Text,
+    /// One sentence under the title.
+    pub description: Text,
+    /// The site's own address. Shared links then show the photo too.
     pub url: Option<&'static str>,
-    pub cover_image: Asset,
-    pub publish_date: Option<&'static str>,
-    pub conference: Option<&'static str>,
-    pub r#abstract: Option<&'static str>,
-    pub authors: Vec<&'static str>,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct Degrees {
-    pub degrees: Vec<Degree>,
+
+pub struct Greeting {
+    /// One or a few sentences. `\n` starts a new line.
+    pub intro: Text,
+    /// Any size or shape: it is cropped to a square around its centre. `None` shows no photo.
+    pub photo: Option<&'static str>,
+    pub photo_alt: Text,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct Degree {
-    pub title: &'static str,
-    pub subtitle: &'static str,
-    pub logo: Option<Asset>,
-    pub alt_name: &'static str,
-    pub duration: &'static str,
-    pub descriptions: Vec<&'static str>,
-    pub website_link: Option<&'static str>,
+
+#[derive(Clone, Copy)]
+#[allow(dead_code)]
+pub enum Icon {
+    GitHub,
+    LinkedIn,
+    Email,
+    Link,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct Certifications {
-    pub certifications: Vec<Certification>,
+
+pub struct Social {
+    pub name: Text,
+    pub url: &'static str,
+    pub icon: Icon,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct Certification {
-    pub title: &'static str,
-    pub subtitle: &'static str,
-    pub logo: Asset,
-    pub certificate_link: &'static str,
-    pub alt_name: &'static str,
-    pub color_code: &'static str,
+
+pub struct Direction {
+    pub title: Text,
+    pub description: Text,
+    pub tools: &'static str,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct Experience {
-    pub title: &'static str,
-    pub subtitle: &'static str,
-    pub description: &'static str,
-    pub sections: Vec<ExperienceSection>,
+
+pub struct News {
+    pub date: Text,
+    /// One sentence. Write links as `[label](url)`; `#pub` and the like jump within the page.
+    pub text: Text,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct ExperienceSection {
-    pub title: &'static str,
-    pub experiences: Vec<ExperienceItem>,
+
+/// The picture on a project or a paper: one of the drawn patterns, or your own image.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[allow(dead_code)]
+pub enum Cover {
+    Volume,
+    Dots,
+    Bars,
+    Fuse,
+    Waves,
+    Tiles,
+    /// A file under `web/`, such as `"images/project.webp"`.
+    Image(&'static str),
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct ExperienceItem {
-    pub title: &'static str,
-    pub company: &'static str,
-    pub company_url: &'static str,
-    pub logo: Asset,
-    pub duration: &'static str,
-    pub location: &'static str,
-    pub description: &'static str,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct ProjectsHeader {
-    pub title: &'static str,
-    pub description: &'static str,
-}
-#[derive(Debug, Clone, PartialEq)]
-pub struct Projects {
-    pub data: Vec<Project>,
-}
-#[derive(Debug, Clone, PartialEq)]
+
 pub struct Project {
     pub name: &'static str,
     pub url: &'static str,
-    pub description: &'static str,
+    pub description: Text,
+    pub cover: Cover,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct ContactPageData {
-    pub contact_section: ContactSection,
-    pub blog_section: BlogSection,
-    pub address_section: AddressSection,
+
+pub struct Publication {
+    pub title: Text,
+    pub url: Option<&'static str>,
+    pub authors: &'static str,
+    pub venue: Text,
+    pub summary: Option<Text>,
+    pub cover: Cover,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct ContactSection {
-    pub profile_image: Asset,
-    pub description: &'static str,
+
+/// A job, an internship, a degree or a course.
+pub struct Entry {
+    pub title: Text,
+    pub place: Text,
+    pub place_url: Option<&'static str>,
+    pub location: Option<Text>,
+    pub dates: Text,
+    pub description: Option<Text>,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct BlogSection {
-    pub title: &'static str,
-    pub subtitle: &'static str,
-    pub link: &'static str,
+
+pub struct Certificate {
+    pub title: Text,
+    pub issuer: Text,
+    pub url: &'static str,
 }
-#[derive(Debug, Clone, PartialEq)]
-pub struct AddressSection {
-    pub title: &'static str,
-    pub subtitle: &'static str,
-    pub location_map_link: &'static str,
+
+pub struct Contact {
+    pub title: Text,
+    pub button: Text,
+    pub email: &'static str,
+    pub notes: &'static [ContactNote],
+}
+
+pub struct ContactNote {
+    pub text: Text,
+    pub link: Text,
+    pub url: &'static str,
 }

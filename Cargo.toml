@@ -1,27 +1,49 @@
 [package]
 name = "hack-portfolio"
-version = "0.2.0"
+version = "0.3.0"
 authors = ["maple@max <39153080+ifsheldon@users.noreply.github.com>"]
 edition = "2024"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+[lib]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-dioxus = { version = "0.7.2", features = ["router", "fullstack"] }
+# Rune is pre-release and not on crates.io, so pin a commit. `default-features = false` keeps out
+# `jspi`, which would stop the page from starting in Safari and Firefox.
+rune = { git = "https://github.com/anomalyco/rune", rev = "1d6ebfb311180ac2d591df58555df4571419e1d6", default-features = false, features = [
+    "a11y-tree",
+    "css-grid",
+    "layer-effects",
+    "partial-damage",
+    "retained-paint",
+    "text-selection", # links inside text need it too
+    "web-browser",
+    "woff2",
+] }
 
-[features]
-default = ["web", "server"]
-web = ["dioxus/web"]
-server = ["dioxus/server"]
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3", features = [
+    "CssStyleDeclaration",
+    "Document",
+    "Element",
+    "HtmlElement",
+    "Location",
+    "Navigator",
+    "Storage",
+    "Window",
+] }
 
-[profile]
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
 
-[profile.wasm-dev]
-inherits = "dev"
+# Quick local builds: only this crate is unoptimised.
+[profile.dev]
+debug = 0
+
+[profile.dev.package."*"]
 opt-level = 1
-
-[profile.server-dev]
-inherits = "dev"
-
-[profile.android-dev]
-inherits = "dev"

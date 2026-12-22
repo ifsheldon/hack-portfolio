@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- `build.rs` fills in the names in double braces from `src/personal_info.rs`. -->
+    <title>{{title}}</title>
+    <meta name="description" content="{{description}}">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{title}}">
+    <meta property="og:description" content="{{description}}">
+    <!-- {{address}} -->
+    <meta name="color-scheme" content="light dark">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="modulepreload" href="app.js?v=__VERSION__">
+    <link rel="preload" href="app_bg.wasm?v=__VERSION__" as="fetch" crossorigin>
+    <link rel="preload" href="fonts/noto-sans-sc-page.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+      // The reader's own choice, before anything is drawn. `src/web.rs` saves it.
+      try {
+        const asked = new URLSearchParams(location.search).get("theme") || localStorage.getItem("theme")
+        if (asked === "dark" || asked === "light") document.documentElement.dataset.theme = asked
+      } catch {}
+    </script>
+    <style>
+      @font-face { font-family: "Noto Sans SC"; src: url("fonts/noto-sans-sc-page.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+      :root { --bg: #FCFAFB; --ink: #35203B; --glass: rgba(255, 252, 253, .72); --edge: rgba(255, 255, 255, .8); color-scheme: light;
+        --rune-sans: "Noto Sans SC", sans-serif; --rune-mono: "Noto Sans SC", sans-serif; --rune-selection: rgba(246, 185, 59, .45); --rune-focus: #F6B93B; }
+      :root[data-theme="dark"] { --bg: #1C1520; --ink: #F6EEF8; --glass: rgba(36, 25, 41, .66); --edge: rgba(255, 255, 255, .16); color-scheme: dark; }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) { --bg: #1C1520; --ink: #F6EEF8; --glass: rgba(36, 25, 41, .66); --edge: rgba(255, 255, 255, .16); color-scheme: dark; }
+      }
+      html { background: var(--bg); color: var(--ink); font: 400 16px/1.65 var(--rune-sans); scroll-behavior: smooth; scroll-padding-top: 40px; }
+      body { margin: 0; }
+      a { color: inherit; text-decoration-color: #F6B93B; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+      #status { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; padding: 24px; text-align: center; }
+      #status p { margin: 0 0 8px; }
+      #dots { display: flex; gap: 8px; }
+      #dots i { width: 9px; height: 9px; border-radius: 50%; background: #F6B93B; animation: wait 1.2s ease-in-out infinite alternate; }
+      #dots i:nth-child(2) { animation-delay: .2s; } #dots i:nth-child(3) { animation-delay: .4s; }
+      @keyframes wait { from { opacity: .2; } }
+      .failed #dots, html:not(.failed) #failed { display: none; }
+      .bar { position: fixed; z-index: 10; inset: auto 0 calc(20px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+      .pill { position: relative; box-sizing: content-box; width: 40px; height: 51px; opacity: 0; border: 1px solid var(--edge); border-radius: 27px; background: var(--glass);
+        -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: 0 6px 24px rgba(53, 32, 59, .14); transition: opacity .3s; }
+      .pill[data-ready] { opacity: 1; pointer-events: auto; }
+      .pill canvas { display: block; width: 100%; height: 100%; border-radius: inherit; }
+      .failed .bar { display: none; }
+      @media (max-width: 820px) { .bar { gap: 6px; } }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } #dots i { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <main id="status">
+      <div id="dots" role="status" aria-label="Loading"><i></i><i></i><i></i></div>
+      <!-- Shown when a browser can't run the page (it needs WebGPU). -->
+      <div id="failed">
+        <p>这个页面需要支持 WebGPU 的浏览器。</p>
+        <p>This page needs a browser with WebGPU.</p>
+        <p>{{links}}</p>
+      </div>
+    </main>
+    <div class="bar">
+      <div class="pill" id="nav-pill"><canvas id="nav"></canvas></div>
+      <div class="pill" id="prefs-pill"><canvas id="prefs"></canvas></div>
+    </div>
+    <script type="module">
+      const failed = error => {
+        console.error(error)
+        document.documentElement.classList.add("failed")
+      }
+      addEventListener("runepanic", event => failed(event.detail?.message))
+      try {
+        if (!(await navigator.gpu?.requestAdapter())) throw new Error("WebGPU is not available")
+        const { default: start } = await import("./app.js?v=__VERSION__")
+        addEventListener("runepresent", () => document.querySelector("#status").remove(), { once: true })
+        await start({ module_or_path: "./app_bg.wasm?v=__VERSION__" })
+      } catch (error) {
+        failed(error)
+      }
+    </script>
+  </body>
+</html>
