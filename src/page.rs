@@ -1,6 +1,6 @@
 //! The page, top to bottom.
 
-use rune::{Color, Cx, El, LoopSpec, SurfaceFit, TextStyle, col, el, row, text};
+use rune::{Color, Cx, El, LoopSpec, Sequence, SurfaceFit, TextStyle, col, el, row, text};
 
 use crate::data::*;
 use crate::personal_info::*;
@@ -69,6 +69,7 @@ fn glow(cx: &Cx<State>, th: Theme) -> El {
     let width = cx.layout_with("page", |r| r[2]).unwrap_or(cx.window_size().0);
     // Smaller on a phone, so more than one colour shows.
     let k = (width / 1280.0).clamp(0.6, 1.3);
+    let drifts = &DRIFTS[usize::from(!Size::of(width).phone)];
     let lights = GLOW.iter().enumerate().map(|(i, light)| {
         let size = light.size * k;
         let stop = |at: f32, a: f32| (at, Color::srgb(light.color).alpha(a * th.glow));
@@ -77,7 +78,7 @@ fn glow(cx: &Cx<State>, th: Theme) -> El {
             .radial_gradient([0.4, 0.44], size * 0.4, [
                 stop(0.0, 1.0), stop(0.2, 0.9), stop(0.4, 0.64), stop(0.6, 0.34), stop(0.8, 0.1), stop(1.0, 0.0),
             ])
-            .looping(LoopSpec::rotation(light.period).fps(30.0))
+            .looping(LoopSpec::sequence(Sequence::new(&drifts[i]).repeating().fps(30.0)))
     });
     el().key("glow").pin(Some(0.0), Some(0.0), Some(0.0), None).h(GLOW_HEIGHT)
         .clip_fade(0.0, 0.0, 0.0, GLOW_HEIGHT * 0.6).a11y_hidden().children(lights)

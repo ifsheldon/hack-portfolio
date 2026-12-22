@@ -1,6 +1,6 @@
 //! The project wall: tiles of different sizes that always fill whole rows.
 
-use rune::{Cx, El, GridTrack, col, el, row, text};
+use rune::{BackdropBlur, Curve, Cx, Easing, El, GridTrack, col, el, row, text};
 
 use crate::art;
 use crate::data::{Lang, Project};
@@ -8,6 +8,8 @@ use crate::theme::*;
 use crate::ui::*;
 use crate::State;
 
+/// How a cover grows under the pointer.
+const ZOOM: Curve = Curve::tween(0.5, Easing::cubic(0.2, 0.9, 0.3, 1.0));
 const GAP: f32 = 16.0;
 const ROW: f32 = 228.0;
 /// How many the wall shows before it folds.
@@ -99,12 +101,12 @@ fn tile(p: &Project, s: &State, width: f32, scale: f32, big: bool, th: Theme) ->
         (TITLE, if width < 200.0 { NOTE } else { CAPTION }, 16.0, 11.0)
     };
     let caption = col().key("caption").pin(Some(10.0), None, Some(10.0), Some(10.0)).px(px).py(py).radius(18.0)
-        .backdrop_blur(20.0).fill(th.glass).border(1.0, th.edge)
+        .backdrop_blur(BackdropBlur::new(20.0).saturate(1.5)).fill(th.glass).border(1.0, th.edge)
         .child(text(p.name).key("name").role("heading").level(3).font(title).color(th.ink).truncate())
         .child(text(p.description.get(s.lang)).key("what").font(note).color(th.ink).wrap());
     let e = el().key(p.name).href(p.url).radius(26.0).clip_rounded(26.0).min_w(0.0).hover_group()
         .child(art::cover(p.cover, s, width, scale).key("art").pin(Some(0.0), Some(0.0), Some(0.0), Some(0.0))
-            .group_scale(1.04).a11y_hidden())
+            .group_scale(1.04).group_motion(ZOOM, ZOOM).a11y_hidden())
         .child(caption);
     if s.lang == Lang::Zh { e.label(format!("{}，{}", p.name, p.description.zh)) } else { e.label(format!("{}, {}", p.name, p.description.en)) }
 }

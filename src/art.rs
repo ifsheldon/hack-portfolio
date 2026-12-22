@@ -2,7 +2,7 @@
 
 use std::f32::consts::{FRAC_PI_2, TAU};
 
-use rune::{Color, El, LineCap, Shape, SurfaceFit, canvas_with, el};
+use rune::{Color, El, Shape, SurfaceFit, canvas_with, el};
 
 use crate::State;
 use crate::data::Cover;
@@ -117,17 +117,18 @@ fn fuse(w: f32, h: f32) -> Shape {
     back(w, h, sky()).fill(circle(right, r), sun()).fill(circle(left, r), red()).fill(lens, ink())
 }
 
+/// Lines that thicken downwards. Their round ends overlap at every point, so no seams show.
 fn waves(w: f32, h: f32) -> Shape {
     let mut s = back(w, h, rose());
     for i in 0..13 {
         let n = i as f32;
-        let line: Vec<[f32; 2]> = (0..=60)
+        let line: Vec<[f32; 2]> = (0..=100)
             .map(|j| {
-                let x = -5.0 + (w + 10.0) * j as f32 / 60.0;
+                let x = -5.0 + (w + 10.0) * j as f32 / 100.0;
                 [x, h * (0.06 + n * 0.075) + (x / w * 7.0 + n * 0.36).sin() * h * 0.07 * (1.0 - n / 18.0)]
             })
             .collect();
-        s = s.stroke_with(line, false, 1.5 + n * 0.55, LineCap::Butt, if i % 4 == 1 { cream() } else { ink() });
+        s = s.stroke(line, 1.5 + n * 0.55, if i % 4 == 1 { cream() } else { ink() });
     }
     s
 }

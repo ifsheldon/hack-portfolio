@@ -1,6 +1,6 @@
 //! Colours, type sizes and spacing. Change the look here.
 
-use rune::{Color, TextStyle};
+use rune::{Beat, Color, TextStyle};
 
 /// The font family in `web/fonts`.
 pub const FAMILY: &str = "Noto Sans SC";
@@ -78,7 +78,7 @@ pub fn theme(dark: bool) -> Theme {
     }
 }
 
-/// One soft light behind the top of the page. It circles slowly around its own centre.
+/// One soft light behind the top of the page.
 pub struct Light {
     /// `0xRRGGBB`
     pub color: u32,
@@ -86,18 +86,54 @@ pub struct Light {
     pub at: [f32; 2],
     /// Diameter in points.
     pub size: f32,
-    /// Seconds for one turn.
-    pub period: f64,
+    pub drift: Drift,
 }
 
+/// How a light moves: from where it starts through two poses, then back the same way, for ever.
+/// A pose is a move right (in page widths), a move down (in points) and a size.
+#[derive(Clone, Copy)]
+pub struct Drift {
+    /// Seconds from the start to the last pose.
+    pub seconds: f64,
+    pub poses: [[f32; 3]; 2],
+}
+
+const EAST: Drift = Drift { seconds: 26.0, poses: [[0.20, 70.0, 1.15], [0.38, -20.0, 0.9]] };
+const WEST: Drift = Drift { seconds: 34.0, poses: [[-0.22, 120.0, 0.9], [-0.46, 20.0, 1.2]] };
+const AROUND: Drift = Drift { seconds: 30.0, poses: [[-0.24, -60.0, 1.25], [0.22, -120.0, 1.0]] };
+
 pub const GLOW_HEIGHT: f32 = 820.0;
-pub const GLOW: &[Light] = &[
-    Light { color: 0xFFA79B, at: [0.24, 0.24], size: 1000.0, period: 46.0 },
-    Light { color: 0xF7D9AE, at: [0.62, 0.05], size: 940.0, period: 58.0 },
-    Light { color: 0xBFA0B4, at: [0.46, 0.34], size: 820.0, period: 38.0 },
-    Light { color: 0xFFBDB8, at: [0.80, 0.42], size: 980.0, period: 52.0 },
-    Light { color: 0xF3D2B4, at: [0.02, 0.10], size: 760.0, period: 64.0 },
+pub const GLOW: [Light; 5] = [
+    Light { color: 0xFFA79B, at: [0.24, 0.24], size: 1000.0, drift: EAST },
+    Light { color: 0xF7D9AE, at: [0.62, 0.05], size: 940.0, drift: WEST },
+    Light { color: 0xBFA0B4, at: [0.46, 0.34], size: 820.0, drift: AROUND },
+    Light { color: 0xFFBDB8, at: [0.80, 0.42], size: 980.0, drift: WEST },
+    Light { color: 0xF3D2B4, at: [0.02, 0.10], size: 760.0, drift: EAST },
 ];
+
+/// The lights' keyframes for a phone and for a wider page. Rune wants them made ahead of time.
+pub static DRIFTS: [[[Beat; 5]; GLOW.len()]; 2] = [drifts(400.0), drifts(1280.0)];
+
+const fn drifts(width: f32) -> [[Beat; 5]; GLOW.len()] {
+    let mut all = [[Beat::new(0.0); 5]; GLOW.len()];
+    let mut i = 0;
+    while i < GLOW.len() {
+        let Drift { seconds, poses: [middle, end] } = GLOW[i].drift;
+        all[i] = [
+            Beat::new(0.0),
+            pose(middle, width, seconds * 0.5),
+            pose(end, width, seconds),
+            pose(middle, width, seconds * 1.5),
+            Beat::new(seconds * 2.0),
+        ];
+        i += 1;
+    }
+    all
+}
+
+const fn pose([right, down, size]: [f32; 3], width: f32, at: f64) -> Beat {
+    Beat::new(at).translate(right * width, down).scale(size)
+}
 
 /// The content's widest, before the margins at each side.
 pub const CONTENT: f32 = 1072.0;
