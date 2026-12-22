@@ -1,16 +1,48 @@
+<div align="center">
+
+<img src="web/favicon.svg" width="72" alt="">
+
 # HackPortfolio
 
-A hackable portfolio template in Rust, drawn on the GPU by [Rune](https://github.com/anomalyco/rune). In Chinese and English, light and dark.
+A hackable portfolio template in Rust, drawn on the GPU by [Rune](https://github.com/anomalyco/rune).<br>
+In Chinese and English, light and dark.
 
-See the demo on [hack-portfolio.reify.ing](https://hack-portfolio.reify.ing)!
+[**Demo**](https://hack-portfolio.reify.ing) · [Make it yours](#make-it-yours) · [Build and run](#build-and-run) · [Deploy](#deploy-to-vercel)
 
-The first version was written with Dioxus: [Rewrite It in Rust with AI - Oxidize a Portfolio Website in a Day](https://ideas.reify.ing/en/blog/rwiir-with-ai/). It is still in this repository's history.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/dark.webp">
+  <img src="docs/light.webp" width="860" alt="The top of the page: an introduction beside a photo, two directions of work, and the latest news">
+</picture>
+
+</div>
+
+## What you get
+
+* **One file to edit.** Your words, links and lists all live in [`src/personal_info.rs`](src/personal_info.rs).
+* **Two languages, two themes.** The page follows the reader's browser, and two buttons switch them.
+* **Room to grow.** News, projects, papers, jobs, schools and certificates can be any length. Long lists fold, and empty ones disappear.
+* **Covers without pictures.** Six drawn patterns stand in until you have your own images.
+* **Fits any screen**, from small phones to wide desktops.
+
+<div align="center">
+<img src="docs/phones.webp" width="860" alt="Four phone screens: the introduction in Chinese, projects in the dark theme, work and education, and the contact card">
+</div>
 
 ## Make it yours
 
 Fork the repo, then:
 
-1. Put your own words in [`src/personal_info.rs`](src/personal_info.rs). Every text is a pair, `t("中文", "English")`; use `same("...")` when both are alike. `PAGE` holds the title, description and address that search results and shared links show. Lists can be any length: long ones fold, and an empty one hides its section. The news, jobs, schools and certificate that come with the template are made up.
+1. Put your own words in [`src/personal_info.rs`](src/personal_info.rs). The news, jobs, schools and certificate that come with the template are made up.
+
+   ```rust
+   pub const PAGE: Page = Page {
+       title: t("你的名字", "Your name"),                    // Chinese, then English
+       description: t("一句话介绍自己。", "One sentence about you."),
+       url: Some("https://example.com"),                   // Your site, for previews of shared links
+   };
+   ```
+
+   Every text is a pair, `t("中文", "English")`. Use `same("...")` when both are alike.
 2. Replace [`web/images/portrait.jpg`](web/images/portrait.jpg). Any shape works; it is cropped to a square around the centre.
 3. For your own pictures on projects and papers, put them in `web/images` and write `Cover::Image("images/my-project.webp")`.
 
@@ -44,20 +76,22 @@ The text is set in Noto Sans SC. The page first loads a small file with just the
 
 ## Deploy to Vercel
 
-1. Fork this repo.
-2. Import your fork in Vercel.
-3. In the project's build settings, set:
-   * Build Command: `bash vercel-build.sh`
-   * Install Command: `bash vercel-install.sh`
-   * Output Directory: `public`
+Import your fork in Vercel, then set these in the project's build settings:
 
-Any other static host works too: upload `public`.
+| Setting | Value |
+| --- | --- |
+| Framework Preset | Other |
+| Build Command | `bash vercel-build.sh` |
+| Output Directory | `public` |
+| Install Command | `bash vercel-install.sh` |
 
-## Good to know
+A build takes about six minutes. Any other static host works too: upload `public`.
 
-* Rune is pre-release, so `Cargo.toml` pins one commit. Moving to a newer one may need code changes.
-* The page needs a browser with WebGPU. Others see a short message with your contact links.
-* Everything is drawn by WebAssembly, so search engines that don't run scripts see only the title and description.
+> [!NOTE]
+> * The page needs a browser with WebGPU. Others see a short message with your links.
+> * A first visit downloads about 6 MB, most of it Rune itself.
+> * Everything is drawn by WebAssembly, so search engines that don't run scripts see only the title and description.
+> * Rune is pre-release, so `Cargo.toml` pins one commit. Moving to a newer one may need code changes.
 
 ## License
 
@@ -65,4 +99,6 @@ Any other static host works too: upload `public`.
 
 ## Acknowledgements
 
-The original page was based on [masterPortfolio](https://github.com/ashutosh1919/masterPortfolio), which is licensed under MIT.
+The first version was written with Dioxus and is still in this repository's history. Its story: [Rewrite It in Rust with AI - Oxidize a Portfolio Website in a Day](https://ideas.reify.ing/en/blog/rwiir-with-ai/).
+
+That version was based on [masterPortfolio](https://github.com/ashutosh1919/masterPortfolio), which is licensed under MIT.
